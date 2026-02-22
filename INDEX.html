@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sullivan's Island — Municipal Asset Registry</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy:    #1b3a5c;
+    --navy-dk: #0f2338;
+    --teal:    #2e7d72;
+    --teal-lt: #4aab9e;
+    --sand:    #c9a96e;
+    --sand-lt: #e8d9bb;
+    --cream:   #f7f2e8;
+    --white:   #ffffff;
+    --coral:   #c85a3a;
+    --coral-lt:#f0ebe4;
+    --text:    #1e2d3d;
+    --text-md: #3d5068;
+    --text-lt: #6b7f92;
+    --border:  #d8cdb8;
+    --success: #2a7a4f;
+    --warn:    #a06020;
+    --info:    #1b5c8a;
+    --shadow:  0 2px 12px rgba(27,58,92,0.10);
+    --shadow-lg: 0 8px 32px rgba(27,58,92,0.14);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--navy-dk);
+    color: var(--white);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.35);
+  }
+  .header-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 0;
+    flex-shrink: 0;
+  }
+  .brand-seal {
+    width: 44px;
+    height: 44px;
+    background: var(--sand);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+  .brand-text h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    line-height: 1.2;
+  }
+  .brand-text p {
+    font-size: 11px;
+    color: var(--sand-lt);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-top: 1px;
+  }
+  nav {
+    display: flex;
+    gap: 2px;
+  }
+  nav button {
+    background: none;
+    border: none;
+    color: rgba(255,255,255,0.65);
+    padding: 8px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: all 0.18s;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  nav button:hover { background: rgba(255,255,255,0.1); color: var(--white); }
+  nav button.active { background: var(--teal); color: var(--white); }
+  nav button .badge {
+    background: var(--coral);
+    color: white;
+    border-radius: 10px;
+    font-size: 10px;
+    padding: 1px 6px;
+    font-weight: 600;
+  }
+
+  /* ── LAYOUT ── */
+  main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 32px 24px 64px;
+  }
+  .view { display: none; }
+  .view.active { display: block; animation: fadeIn 0.22s ease; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+
+  /* ── PAGE HEADERS ── */
+  .page-header {
+    margin-bottom: 28px;
+    border-bottom: 2px solid var(--sand-lt);
+    padding-bottom: 20px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .page-header-left h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 30px;
+    font-weight: 700;
+    color: var(--navy);
+    line-height: 1.15;
+  }
+  .page-header-left p {
+    color: var(--text-lt);
+    font-size: 14px;
+    margin-top: 5px;
+    font-style: italic;
+  }
+
+  /* ── FILTERS ── */
+  .filter-bar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+  .filter-bar input, .filter-bar select {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    padding: 8px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    background: var(--white);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .filter-bar input { min-width: 220px; flex: 1; }
+  .filter-bar input:focus, .filter-bar select:focus { border-color: var(--teal); }
+
+  /* ── ASSET GRID ── */
+  .asset-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 18px;
+  }
+  .asset-card {
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+    transition: box-shadow 0.2s, transform 0.2s, border-color 0.2s;
+    cursor: pointer;
+  }
+  .asset-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); border-color: var(--teal-lt); }
+  .asset-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .asset-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .cat-buildings  { background: #e8f0f8; }
+  .cat-infra      { background: #e8f5f3; }
+  .cat-parks      { background: #e8f5ec; }
+  .cat-beach      { background: #e8f4fb; }
+  .cat-natural    { background: #f0f5e8; }
+  .cat-protected  { background: #fdf5e8; }
+  .cat-historic   { background: #f5ece8; }
+  .cat-other      { background: #f0f0f0; }
+
+  .asset-status {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 20px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .status-good       { background: #d4f0e0; color: #1a5c35; }
+  .status-attention  { background: #fde8d8; color: #8a3010; }
+  .status-monitor    { background: #fdf5d0; color: #6b5000; }
+
+  .asset-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--navy);
+    line-height: 1.3;
+  }
+  .asset-card .asset-location {
+    font-size: 12px;
+    color: var(--text-lt);
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .asset-card .asset-desc {
+    font-size: 13px;
+    color: var(--text-md);
+    margin-top: 10px;
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .asset-card-footer {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .cat-tag {
+    font-size: 11px;
+    color: var(--text-lt);
+    background: var(--cream);
+    border: 1px solid var(--border);
+    padding: 2px 8px;
+    border-radius: 10px;
+  }
+  .open-issues-count {
+    font-size: 12px;
+    color: var(--coral);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  /* ── BUTTONS ── */
+  .btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 9px 18px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.17s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-primary { background: var(--teal); color: white; }
+  .btn-primary:hover { background: var(--teal-lt); }
+  .btn-navy { background: var(--navy); color: white; }
+  .btn-navy:hover { background: var(--navy-dk); }
+  .btn-outline { background: white; color: var(--navy); border: 1.5px solid var(--navy); }
+  .btn-outline:hover { background: var(--cream); }
+  .btn-coral { background: var(--coral); color: white; }
+  .btn-coral:hover { background: #a04028; }
+  .btn-sm { font-size: 12px; padding: 6px 12px; }
+  .btn-success { background: var(--success); color: white; }
+
+  /* ── FORMS ── */
+  .form-card {
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    box-shadow: var(--shadow);
+    max-width: 680px;
+    margin: 0 auto;
+  }
+  .form-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: var(--navy);
+    margin-bottom: 6px;
+  }
+  .form-card .form-sub {
+    font-size: 14px;
+    color: var(--text-lt);
+    margin-bottom: 24px;
+    font-style: italic;
+  }
+  .form-group { margin-bottom: 20px; }
+  .form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 6px;
+    letter-spacing: 0.02em;
+  }
+  .form-group .hint {
+    font-size: 12px;
+    color: var(--text-lt);
+    font-weight: 400;
+    margin-left: 4px;
+  }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    padding: 10px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 9px;
+    background: var(--cream);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    border-color: var(--teal);
+    background: var(--white);
+  }
+  .form-group textarea { resize: vertical; min-height: 100px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 24px; }
+  .privacy-note {
+    background: #f0f5fb;
+    border: 1px solid #b8d0e8;
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 12px;
+    color: var(--info);
+    margin-top: 16px;
+    line-height: 1.5;
+  }
+
+  /* ── SUCCESS BANNER ── */
+  .success-banner {
+    background: #d8f0e4;
+    border: 1.5px solid #8dd4b0;
+    border-radius: 12px;
+    padding: 20px 24px;
+    color: #1a5c35;
+    text-align: center;
+    display: none;
+  }
+  .success-banner.show { display: block; animation: fadeIn 0.3s ease; }
+  .success-banner h4 { font-family: 'Playfair Display', serif; font-size: 18px; margin-bottom: 6px; }
+  .success-banner p { font-size: 14px; }
+
+  /* ── ISSUES LIST ── */
+  .issues-stats {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+  .stat-chip {
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 16px;
+    text-align: center;
+    min-width: 100px;
+    box-shadow: var(--shadow);
+  }
+  .stat-chip .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--navy);
+    display: block;
+  }
+  .stat-chip .stat-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-lt);
+    font-weight: 600;
+  }
+  .stat-chip.s-pending    { border-color: #f0c080; }
+  .stat-chip.s-review     { border-color: #80b0d8; }
+  .stat-chip.s-scheduled  { border-color: #80c8a0; }
+  .stat-chip.s-completed  { border-color: #60a870; }
+  .stat-chip.s-closed     { border-color: #b0b0b0; }
+
+  .issue-card {
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+    transition: box-shadow 0.2s;
+  }
+  .issue-card:hover { box-shadow: var(--shadow-lg); }
+  .issue-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .issue-card-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .issue-asset-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--navy);
+  }
+  .issue-type-tag {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .type-maintenance  { background: #fff0e0; color: #804010; }
+  .type-cleaning     { background: #e0f8f0; color: #106040; }
+  .type-safety       { background: #ffe0e0; color: #800020; }
+  .type-vandalism    { background: #f0e0ff; color: #500080; }
+  .type-other        { background: #f0f0f0; color: #404040; }
+  .type-improvement  { background: #e0f0ff; color: #104080; }
+
+  .issue-status-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+  .is-pending    { background: #fde8c0; color: #7a4a00; }
+  .is-review     { background: #d8ecf8; color: #0a3a6a; }
+  .is-scheduled  { background: #d8f4e8; color: #0a4020; }
+  .is-completed  { background: #c8ecd8; color: #0a4020; }
+  .is-closed     { background: #e8e8e8; color: #404040; }
+
+  .issue-description {
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.55;
+    margin-bottom: 12px;
+  }
+  .issue-meta {
+    font-size: 12px;
+    color: var(--text-lt);
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .issue-meta span { display: flex; align-items: center; gap: 4px; }
+
+  .staff-response {
+    background: #f0f8f4;
+    border-left: 3px solid var(--teal);
+    border-radius: 0 8px 8px 0;
+    padding: 12px 14px;
+    margin-top: 12px;
+  }
+  .staff-response-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--teal);
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .staff-response p {
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .awaiting-response {
+    font-size: 12px;
+    color: var(--text-lt);
+    font-style: italic;
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* ── STAFF VIEW ── */
+  .staff-login {
+    max-width: 420px;
+    margin: 40px auto;
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 40px;
+    box-shadow: var(--shadow-lg);
+    text-align: center;
+  }
+  .staff-login .lock-icon { font-size: 48px; margin-bottom: 16px; }
+  .staff-login h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: var(--navy);
+    margin-bottom: 6px;
+  }
+  .staff-login p { font-size: 14px; color: var(--text-lt); margin-bottom: 24px; }
+  .staff-login input {
+    width: 100%;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    padding: 11px 16px;
+    border: 1.5px solid var(--border);
+    border-radius: 9px;
+    text-align: center;
+    letter-spacing: 0.1em;
+    outline: none;
+    margin-bottom: 12px;
+    transition: border-color 0.15s;
+  }
+  .staff-login input:focus { border-color: var(--teal); }
+  .login-error { font-size: 13px; color: var(--coral); margin-top: 8px; display: none; }
+  .demo-hint {
+    font-size: 12px;
+    color: var(--text-lt);
+    background: var(--cream);
+    border-radius: 6px;
+    padding: 8px 12px;
+    margin-top: 16px;
+    border: 1px solid var(--border);
+  }
+
+  .staff-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .staff-toolbar h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    color: var(--navy);
+  }
+
+  .staff-issue-card {
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+  .staff-issue-card .contact-info {
+    background: #f8f8f8;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: var(--text-md);
+    margin-top: 10px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 4px 16px;
+  }
+  .contact-info .ci-label { font-weight: 600; color: var(--text-lt); font-size: 12px; }
+
+  .response-form {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+  .response-form textarea {
+    width: 100%;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    padding: 10px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    outline: none;
+    resize: vertical;
+    min-height: 80px;
+    transition: border-color 0.15s;
+    background: var(--cream);
+  }
+  .response-form textarea:focus { border-color: var(--teal); background: white; }
+  .response-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .response-row select {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    padding: 8px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    outline: none;
+    background: var(--cream);
+    transition: border-color 0.15s;
+  }
+  .response-row select:focus { border-color: var(--teal); }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15,35,56,0.6);
+    z-index: 200;
+    backdrop-filter: blur(2px);
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; animation: fadeIn 0.2s ease; }
+  .modal {
+    background: var(--white);
+    border-radius: 16px;
+    padding: 32px;
+    max-width: 640px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.3);
+    animation: slideUp 0.25s ease;
+  }
+  @keyframes slideUp { from { transform: translateY(20px); opacity:0; } to { transform: none; opacity:1; } }
+  .modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    gap: 12px;
+  }
+  .modal-header h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: var(--navy);
+  }
+  .modal-close {
+    background: none;
+    border: none;
+    font-size: 22px;
+    cursor: pointer;
+    color: var(--text-lt);
+    padding: 0;
+    transition: color 0.15s;
+    flex-shrink: 0;
+    line-height: 1;
+  }
+  .modal-close:hover { color: var(--coral); }
+  .modal-asset-meta {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .modal-desc {
+    font-size: 14px;
+    color: var(--text-md);
+    line-height: 1.6;
+    margin-bottom: 16px;
+  }
+  .modal-features {
+    background: var(--cream);
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 13px;
+    color: var(--text-md);
+    line-height: 1.7;
+    margin-bottom: 20px;
+  }
+  .modal-features strong {
+    display: block;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text-lt);
+    margin-bottom: 4px;
+  }
+
+  /* ── WAVE DIVIDER ── */
+  .wave-bg {
+    background: var(--navy);
+    color: white;
+    padding: 16px 24px;
+    margin-bottom: 24px;
+    border-radius: 12px;
+    position: relative;
+    overflow: hidden;
+  }
+  .wave-bg::before {
+    content: '';
+    position: absolute;
+    bottom: -8px; left: -20px; right: -20px;
+    height: 30px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 30'%3E%3Cpath d='M0,15 C300,30 600,0 900,15 C1050,22 1150,10 1200,15 L1200,30 L0,30 Z' fill='%23f7f2e8'/%3E%3C/svg%3E") center/cover;
+  }
+  .wave-bg h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    margin-bottom: 4px;
+  }
+  .wave-bg p { font-size: 13px; opacity: 0.8; }
+
+  /* ── MISC ── */
+  .empty-state {
+    text-align: center;
+    padding: 48px 20px;
+    color: var(--text-lt);
+    font-style: italic;
+  }
+  .empty-state .empty-icon { font-size: 48px; margin-bottom: 12px; }
+  .divider { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+  .tag { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 10px; border: 1px solid var(--border); background: var(--cream); color: var(--text-lt); }
+
+  @media (max-width: 700px) {
+    .header-inner { flex-wrap: wrap; padding: 10px 16px; }
+    nav { flex-wrap: wrap; }
+    .form-row { grid-template-columns: 1fr; }
+    .page-header { flex-direction: column; align-items: flex-start; }
+    .modal { padding: 20px; }
+    nav button { font-size: 12px; padding: 7px 10px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-seal">⚓</div>
+      <div class="brand-text">
+        <h1>Sullivan's Island</h1>
+        <p>Municipal Asset Registry</p>
+      </div>
+    </div>
+    <nav>
+      <button class="active" onclick="showView('assets')" id="nav-assets">🗺 Asset Registry</button>
+      <button onclick="showView('submit')" id="nav-submit">📋 Submit Request</button>
+      <button onclick="showView('public')" id="nav-public">📣 Community Issues</button>
+      <button onclick="showView('staff')" id="nav-staff">🔒 Staff Portal <span class="badge" id="pending-badge" style="display:none">0</span></button>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <!-- ───────────── VIEW: ASSETS ───────────── -->
+  <div class="view active" id="view-assets">
+    <div class="page-header">
+      <div class="page-header-left">
+        <h2>Town Asset Registry</h2>
+        <p>All 26 municipal assets — buildings, parks, infrastructure &amp; protected areas</p>
+      </div>
+      <button class="btn btn-primary" onclick="showView('submit')">➕ Submit a Request</button>
+    </div>
+    <div class="filter-bar">
+      <input type="text" id="asset-search" placeholder="🔍  Search assets by name or location…" oninput="renderAssets()">
+      <select id="asset-cat-filter" onchange="renderAssets()">
+        <option value="">All Categories</option>
+        <option value="Buildings">Municipal Buildings</option>
+        <option value="Infrastructure">Infrastructure</option>
+        <option value="Parks">Parks &amp; Recreation</option>
+        <option value="Beach">Beach Access</option>
+        <option value="Natural">Natural Spaces</option>
+        <option value="Protected">Protected Areas</option>
+        <option value="Historic">Historic Sites</option>
+      </select>
+      <select id="asset-status-filter" onchange="renderAssets()">
+        <option value="">All Statuses</option>
+        <option value="Good">Good Standing</option>
+        <option value="Attention">Needs Attention</option>
+        <option value="Monitor">Monitor</option>
+      </select>
+    </div>
+    <div class="asset-grid" id="asset-grid"></div>
+  </div>
+
+  <!-- ───────────── VIEW: SUBMIT ───────────── -->
+  <div class="view" id="view-submit">
+    <div class="page-header">
+      <div class="page-header-left">
+        <h2>Submit a Request</h2>
+        <p>Report maintenance needs, cleaning, safety hazards, or suggest improvements</p>
+      </div>
+    </div>
+    <div class="success-banner" id="submit-success">
+      <h4>✅ Request Submitted!</h4>
+      <p>Thank you for helping maintain Sullivan's Island. Your request has been logged and will be reviewed by town staff. You'll receive updates at the email you provided.</p>
+      <br><button class="btn btn-outline" onclick="resetSubmitForm()">Submit Another Request</button>
+    </div>
+    <div class="form-card" id="submit-form-wrap">
+      <h3>Citizen Maintenance Request</h3>
+      <p class="form-sub">Help us keep the island's assets in great condition — your input goes directly to the right department.</p>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Your Name <span class="hint">(required)</span></label>
+          <input type="text" id="f-name" placeholder="Jane Smith">
+        </div>
+        <div class="form-group">
+          <label>Email Address <span class="hint">(required)</span></label>
+          <input type="email" id="f-email" placeholder="jane@example.com">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Phone <span class="hint">(optional — for follow-up)</span></label>
+        <input type="tel" id="f-phone" placeholder="(843) 555-0100">
+      </div>
+      <div class="form-group">
+        <label>Asset / Location <span class="hint">(required)</span></label>
+        <select id="f-asset">
+          <option value="">— Select an asset —</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Issue Type <span class="hint">(required)</span></label>
+          <select id="f-type">
+            <option value="">— Select type —</option>
+            <option value="Maintenance">🔧 Maintenance / Repair</option>
+            <option value="Cleaning">🧹 Cleaning / Debris</option>
+            <option value="Safety">⚠️ Safety Hazard</option>
+            <option value="Vandalism">🚨 Vandalism / Graffiti</option>
+            <option value="Improvement">💡 Improvement Suggestion</option>
+            <option value="Other">📌 Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Priority <span class="hint">(your assessment)</span></label>
+          <select id="f-priority">
+            <option value="Normal">Normal</option>
+            <option value="High">High — affects safety or access</option>
+            <option value="Low">Low — cosmetic / minor</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Description <span class="hint">(required — be as specific as possible)</span></label>
+        <textarea id="f-desc" placeholder="Describe the issue: exact location within the asset, what you observed, and any safety concerns…"></textarea>
+      </div>
+      <div class="privacy-note">
+        🔒 <strong>Privacy:</strong> Your name, email, and phone are only visible to town staff. The public community issues board will show the issue description and status, but not your personal contact information.
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-outline" onclick="resetSubmitForm()">Clear</button>
+        <button class="btn btn-primary" onclick="submitRequest()">📤 Submit Request</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ───────────── VIEW: PUBLIC ISSUES ───────────── -->
+  <div class="view" id="view-public">
+    <div class="page-header">
+      <div class="page-header-left">
+        <h2>Community Issues Board</h2>
+        <p>Full public transparency — all submitted requests and town responses</p>
+      </div>
+    </div>
+    <div class="issues-stats" id="public-stats"></div>
+    <div class="filter-bar">
+      <input type="text" id="pub-search" placeholder="🔍  Search issues…" oninput="renderPublicIssues()">
+      <select id="pub-status" onchange="renderPublicIssues()">
+        <option value="">All Statuses</option>
+        <option value="Pending">⏳ Pending</option>
+        <option value="Under Review">🔍 Under Review</option>
+        <option value="Scheduled">📅 Scheduled</option>
+        <option value="Completed">✅ Completed</option>
+        <option value="Closed">🔒 Closed</option>
+      </select>
+      <select id="pub-type" onchange="renderPublicIssues()">
+        <option value="">All Types</option>
+        <option value="Maintenance">Maintenance</option>
+        <option value="Cleaning">Cleaning</option>
+        <option value="Safety">Safety Hazard</option>
+        <option value="Vandalism">Vandalism</option>
+        <option value="Improvement">Improvement</option>
+        <option value="Other">Other</option>
+      </select>
+      <select id="pub-sort" onchange="renderPublicIssues()">
+        <option value="newest">Newest First</option>
+        <option value="oldest">Oldest First</option>
+        <option value="status">By Status</option>
+      </select>
+    </div>
+    <div id="public-issues-list"></div>
+    <div class="privacy-note" style="max-width:600px">
+      🔒 <strong>Privacy Notice:</strong> Submitter names and contact information are withheld from this public view. Only issue details and town staff responses are displayed. This board is updated in real time as staff respond to requests.
+    </div>
+  </div>
+
+  <!-- ───────────── VIEW: STAFF ───────────── -->
+  <div class="view" id="view-staff">
+    <!-- Login screen -->
+    <div id="staff-login-screen">
+      <div class="staff-login">
+        <div class="lock-icon">🔐</div>
+        <h3>Staff Portal</h3>
+        <p>Restricted access for authorized Sullivan's Island town employees only.</p>
+        <input type="password" id="staff-pwd" placeholder="Enter password" onkeydown="if(event.key==='Enter')staffLogin()">
+        <button class="btn btn-navy" style="width:100%" onclick="staffLogin()">Sign In</button>
+        <div class="login-error" id="login-error">Incorrect password. Please try again.</div>
+        <div class="demo-hint">Demo password: <strong>sitown2024</strong></div>
+      </div>
+    </div>
+
+    <!-- Staff dashboard -->
+    <div id="staff-dashboard" style="display:none">
+      <div class="page-header">
+        <div class="page-header-left">
+          <h2>Staff Dashboard</h2>
+          <p>Manage citizen requests, update statuses, and post official responses</p>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-outline btn-sm" onclick="addSeedData()">+ Load Demo Data</button>
+          <button class="btn btn-outline btn-sm" onclick="staffLogout()">Sign Out</button>
+        </div>
+      </div>
+      <div class="issues-stats" id="staff-stats"></div>
+      <div class="staff-toolbar">
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <input type="text" id="staff-search" placeholder="🔍  Search requests…" oninput="renderStaffIssues()"
+            style="font-family:'DM Sans',sans-serif;font-size:13px;padding:8px 12px;border:1.5px solid var(--border);border-radius:8px;background:white;outline:none;min-width:220px">
+          <select id="staff-filter" onchange="renderStaffIssues()"
+            style="font-family:'DM Sans',sans-serif;font-size:13px;padding:8px 12px;border:1.5px solid var(--border);border-radius:8px;background:white;outline:none">
+            <option value="">All Statuses</option>
+            <option value="Pending">⏳ Pending</option>
+            <option value="Under Review">🔍 Under Review</option>
+            <option value="Scheduled">📅 Scheduled</option>
+            <option value="Completed">✅ Completed</option>
+            <option value="Closed">🔒 Closed</option>
+          </select>
+        </div>
+      </div>
+      <div id="staff-issues-list"></div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ───────────── ASSET DETAIL MODAL ───────────── -->
+<div class="modal-overlay" id="asset-modal" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <h3 id="modal-title"></h3>
+        <div id="modal-meta" class="modal-asset-meta"></div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">&times;</button>
+    </div>
+    <p class="modal-desc" id="modal-desc"></p>
+    <div class="modal-features" id="modal-features"></div>
+    <div id="modal-issues-list" style="margin-bottom:16px"></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button class="btn btn-outline" onclick="closeModal()">Close</button>
+      <button class="btn btn-primary" id="modal-report-btn">📋 Submit a Request for This Asset</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════
+//  DATA
+// ════════════════════════════════════════════════════════
+
+const ASSETS = [
+  // BUILDINGS
+  { id:'a1',  cat:'Buildings',   icon:'🏛',  status:'Good',      name:'Town Hall Complex',             location:'2056 Middle Street',              desc:'Main municipal hub housing administration, municipal court, police department, water/sewer department, and the fire station.',  features:'Administration offices · Municipal court · Police department · Water & Sewer dept · Fire station' },
+  { id:'a2',  cat:'Buildings',   icon:'🚒',  status:'Good',      name:'Fire Station',                  location:'Municipal Complex, Middle Street', desc:'Sullivan\'s Island fire station co-located within the Town Hall Complex.',                                                       features:'Fire apparatus · Emergency response · Public safety infrastructure' },
+  { id:'a3',  cat:'Buildings',   icon:'🏚',  status:'Attention', name:'Old Town Hall Building',        location:'Middle Street',                   desc:'Historic structure currently listed for potential renovation or demolition. Flagged for ongoing evaluation.',                        features:'Renovation review · Demolition consideration · Historic assessment' },
+  { id:'a4',  cat:'Buildings',   icon:'🏗',  status:'Monitor',   name:'Water & Sewer Infrastructure',  location:'Island-wide',                     desc:'Island-wide water and sewer system infrastructure including lines, pumping stations, and treatment facilities.',                  features:'Water mains · Sewer lines · Pump stations · Treatment facilities' },
+  // INFRASTRUCTURE
+  { id:'a5',  cat:'Infrastructure', icon:'🌉', status:'Good',   name:'Cove Inlet Bridge',             location:'Cove Inlet',                      desc:'Town-managed bridge providing access over Cove Inlet. Subject to regular inspection and maintenance.',                             features:'Vehicular crossing · Pedestrian rails · Regular inspections' },
+  { id:'a6',  cat:'Infrastructure', icon:'🛤', status:'Good',   name:'Town-Owned Streets & ROW',      location:'Island-wide',                     desc:'Municipal street network and rights-of-way managed by the town, including parking and access easements.',                          features:'Paved streets · Unpaved access roads · Parking areas · Easements' },
+  { id:'a7',  cat:'Infrastructure', icon:'🚶', status:'Good',   name:'Breach Inlet Walkway',          location:'Breach Inlet',                    desc:'Public walkway providing pedestrian access at Breach Inlet between Sullivan\'s Island and Isle of Palms.',                        features:'Paved path · Scenic overlook · Tidal access' },
+  { id:'a8',  cat:'Infrastructure', icon:'🚦', status:'Good',   name:'Streetlights & Crosswalks',     location:'Island-wide',                     desc:'Town-maintained streetlighting and marked pedestrian crosswalks throughout the island.',                                          features:'Street lighting · Marked crosswalks · Pedestrian safety' },
+  // PARKS
+  { id:'a9',  cat:'Parks',       icon:'⚽',  status:'Good',      name:'J. Marshall Stith Park',        location:'Middle Street Recreation Area',   desc:'Sullivan\'s Island\'s main recreation center offering a full array of outdoor facilities for all ages.',                          features:'Soccer fields · Tennis courts · Basketball courts · Volleyball court · Playground · Gazebo' },
+  { id:'a10', cat:'Parks',       icon:'🎾',  status:'Good',      name:'Poe Avenue Park',               location:'Station 17 & Poe Avenue',         desc:'Neighborhood park featuring tennis and recreational facilities, named for its proximity to the historic Poe area.',               features:'Tennis courts · Playground · Open green space' },
+  { id:'a11', cat:'Parks',       icon:'🌊',  status:'Good',      name:'Thomson Park (Breach Inlet)',   location:'Breach Inlet',                    desc:'Beachfront park with seating areas and direct beach access at Breach Inlet, popular for fishing and wildlife viewing.',             features:'Park benches · Beach access · Scenic inlet views · Wildlife observation' },
+  { id:'a12', cat:'Parks',       icon:'🌿',  status:'Good',      name:'Sullivan\'s Island Nature Trail',location:'Charleston Light to Fort Moultrie',desc:'2-mile maritime forest trail connecting the Charleston Light to Fort Moultrie through pristine maritime forest.',               features:'2-mile trail · Maritime forest · Historic connections · Wildlife habitat' },
+  { id:'a13', cat:'Parks',       icon:'🌅',  status:'Good',      name:'Sunrise Park',                  location:'East Beach area',                 desc:'Small beachside park providing sunrise views and passive recreation near the east end of the island.',                            features:'Open lawn · Sunrise views · Passive recreation' },
+  { id:'a14', cat:'Parks',       icon:'🌱',  status:'Good',      name:'Community Garden',              location:'Middle Street area',              desc:'Town-supported community garden area for residents to cultivate plots and engage with sustainable living.',                        features:'Garden plots · Composting area · Community gathering' },
+  { id:'a15', cat:'Parks',       icon:'⛺',  status:'Good',      name:'Stith Park Gazebo',             location:'J. Marshall Stith Park',          desc:'Covered gazebo within Stith Park used for events, shade, and community gatherings.',                                              features:'Covered structure · Event use · Picnic area' },
+  // BEACH
+  { id:'a16', cat:'Beach',       icon:'🏖',  status:'Good',      name:'Public Beach Access Points',    location:'Multiple stations, island-wide',  desc:'Town-maintained public beach access pathways at numbered stations along the oceanfront, providing pedestrian access to the beach.', features:'Station access ramps · ADA pathways · Beach mat access · Dune walkovers' },
+  { id:'a17', cat:'Beach',       icon:'🏄',  status:'Good',      name:'Station 22½ Beach Access',      location:'Station 22½',                    desc:'Dedicated beach access point at Station 22½ providing public access to the Atlantic Ocean shoreline.',                             features:'Parking · Dune walkover · ADA access · Lifeguard area' },
+  // NATURAL
+  { id:'a18', cat:'Natural',     icon:'🌾',  status:'Monitor',   name:'Accreted Land',                 location:'Old high water mark to current MHW', desc:'Extensive land accreted between the old high water mark and the current mean high water mark, managed by the town for habitat and shoreline integrity.', features:'Coastal habitat · Shoreline management · Dune vegetation · Wildlife corridor' },
+  { id:'a19', cat:'Natural',     icon:'🌊',  status:'Good',      name:'Marshall Boulevard Beachfront', location:'Marshall Boulevard',              desc:'Protected natural beachfront space along Marshall Boulevard maintained for passive recreation and coastal ecology.',                   features:'Natural shoreline · Beach grass · Passive recreation · Protected vegetation' },
+  // PROTECTED
+  { id:'a20', cat:'Protected',   icon:'🚧',  status:'Good',      name:'Old Dump at Station 19',        location:'Station 19',                      desc:'Environmentally protected former dump site, now managed to prevent ecological disturbance and ensure public safety.',               features:'Protected perimeter · Environmental monitoring · Access restriction' },
+  { id:'a21', cat:'Protected',   icon:'🏗',  status:'Good',      name:'Old Pitt Street Bridge Landing',location:'Station 9',                       desc:'Historic bridge landing at Station 9, now a protected area managed for heritage preservation and habitat.',                         features:'Historic structure remnant · Protected habitat · Passive viewing' },
+  // HISTORIC
+  { id:'a22', cat:'Historic',    icon:'⚓',  status:'Attention', name:'Battery Logan',                 location:'Southwest corner of island',      desc:'Historic Civil War-era artillery battery under active management for vegetation control and habitat rehabilitation. Flagged for ongoing work.', features:'Historic fortification · Vegetation management · Habitat rehabilitation · Educational value' },
+  // OTHER
+  { id:'a23', cat:'Other',       icon:'🅿',  status:'Good',      name:'Town Parking Areas',            location:'Various station locations',       desc:'Town-owned and managed public parking areas at various station locations throughout the island.',                                   features:'Metered parking · Seasonal management · ADA spaces · Access control' },
+  { id:'a24', cat:'Other',       icon:'⛵',  status:'Good',      name:'Waterway Access Points',        location:'Cove Inlet & interior waterways', desc:'Public access points to tidal waterways for kayaking, fishing, and passive water recreation.',                                     features:'Kayak launch · Fishing access · Tidal observation' },
+  { id:'a25', cat:'Other',       icon:'🪑',  status:'Good',      name:'Street Furniture & Signage',    location:'Island-wide',                     desc:'Town-owned benches, waste receptacles, signage, and street furniture distributed throughout the island.',                          features:'Park benches · Waste bins · Wayfinding signs · Historic markers' },
+  { id:'a26', cat:'Other',       icon:'🚿',  status:'Good',      name:'Public Beach Showers & Facilities', location:'Beach access stations',       desc:'Outdoor rinse showers and restroom facilities at key beach access points.',                                                       features:'Outdoor showers · Restrooms · ADA access · Seasonal operation' },
+];
+
+// Load issues from localStorage or start with seed data
+function loadIssues() {
+  try {
+    const stored = localStorage.getItem('si_issues');
+    if (stored) return JSON.parse(stored);
+  } catch(e) {}
+  return [];
+}
+function saveIssues(issues) {
+  try { localStorage.setItem('si_issues', JSON.stringify(issues)); } catch(e) {}
+}
+
+let ISSUES = loadIssues();
+let staffLoggedIn = false;
+
+const SEED_ISSUES = [
+  { id:'r1', assetId:'a9',  assetName:'J. Marshall Stith Park',        type:'Maintenance',   priority:'Normal', status:'Under Review', date:'2026-02-05', desc:'Two of the tennis court nets are sagging badly — the net posts are leaning and one net has a significant tear in the center. Makes the court unusable.',      response:'Thank you for reporting this. Our Parks crew has assessed the courts and we\'ve ordered replacement nets and hardware. Installation is scheduled for next week.',    responsedBy:'Parks Dept', responseDate:'2026-02-07', submitterName:'M. Aldridge', submitterEmail:'maldridge@example.com', submitterPhone:'' },
+  { id:'r2', assetId:'a12', assetName:'Sullivan\'s Island Nature Trail',type:'Maintenance',   priority:'High',   status:'Scheduled',   date:'2026-02-08', desc:'Section of boardwalk near the halfway marker has several boards that are cracked and one that is partially missing. Raised nails visible — a tripping hazard, especially for kids.',  response:'Safety inspection completed 2/10. A work order has been issued with High priority. Crew scheduled for 2/20 to replace damaged boards and secure all fasteners. Trail is passable but use caution in that section.', responsedBy:'Public Works', responseDate:'2026-02-10', submitterName:'T. Hernandez', submitterEmail:'thornton.h@email.com', submitterPhone:'(843) 555-0142' },
+  { id:'r3', assetId:'a22', assetName:'Battery Logan',                  type:'Maintenance',   priority:'Normal', status:'Pending',     date:'2026-02-14', desc:'Heavy vine overgrowth is covering the southern wall and obscuring the interpretive signage. Some vines appear to be penetrating the historic masonry.',  response:'',  responsedBy:'', responseDate:'', submitterName:'W. Beaumont', submitterEmail:'w.beaumont@gmail.com', submitterPhone:'' },
+  { id:'r4', assetId:'a16', assetName:'Public Beach Access Points',     type:'Cleaning',      priority:'Normal', status:'Completed',   date:'2026-01-28', desc:'Station 12 dune walkover has significant sand and debris buildup on the boards, and the handrail on the south side is loose.',   response:'Walkover cleared and handrail re-secured on 2/1. Inspected all hardware — one additional post was reinforced. Area is safe and clean.',  responsedBy:'Beach Services', responseDate:'2026-02-01', submitterName:'C. Sullivan', submitterEmail:'c.sullivan@si.sc.gov', submitterPhone:'' },
+  { id:'r5', assetId:'a5',  assetName:'Cove Inlet Bridge',              type:'Safety',        priority:'High',   status:'Completed',   date:'2026-01-18', desc:'Large section of the pedestrian railing on the north side is bent and loose — it gives way when leaned against. Serious fall hazard.',  response:'Emergency repair crew dispatched 1/19. Railing section replaced and all fasteners checked and tightened. Bridge is safe. Full inspection report filed.',  responsedBy:'Public Works', responseDate:'2026-01-19', submitterName:'R. Moultrie', submitterEmail:'r.moultrie@example.com', submitterPhone:'(843) 555-0188' },
+  { id:'r6', assetId:'a25', assetName:'Street Furniture & Signage',     type:'Vandalism',     priority:'Normal', status:'Closed',      date:'2026-02-10', desc:'Graffiti on the wayfinding sign near Station 17 intersection — blue spray paint, about 8 inches of text/symbols.',  response:'Sign cleaned and repainted 2/12. No structural damage. Area noted for monitoring.',  responsedBy:'Public Works', responseDate:'2026-02-12', submitterName:'B. Drayton', submitterEmail:'b.drayton@email.com', submitterPhone:'' },
+  { id:'r7', assetId:'a26', assetName:'Public Beach Showers & Facilities', type:'Maintenance', priority:'Normal', status:'Pending',   date:'2026-02-18', desc:'The outdoor shower at Station 22½ has low water pressure — barely a trickle. The hot/cold dial is also stuck in the cold position.',  response:'',  responsedBy:'', responseDate:'', submitterName:'A. Prioleau', submitterEmail:'a.prioleau@gmail.com', submitterPhone:'(843) 555-0201' },
+  { id:'r8', assetId:'a9',  assetName:'J. Marshall Stith Park',         type:'Improvement',   priority:'Low',    status:'Under Review', date:'2026-02-16', desc:'Would be wonderful to add a drinking water fountain near the basketball courts — it\'s a long walk to the playground fountain in the heat.',  response:'Suggestion logged and forwarded to Parks Committee for consideration in the 2027 capital planning cycle. Thank you!',  responsedBy:'Parks Dept', responseDate:'2026-02-19', submitterName:'D. Oswald', submitterEmail:'d.oswald@email.com', submitterPhone:'' },
+];
+
+function addSeedData() {
+  // Only add seeds not already present
+  const ids = new Set(ISSUES.map(i => i.id));
+  SEED_ISSUES.forEach(s => { if (!ids.has(s.id)) ISSUES.push(s); });
+  saveIssues(ISSUES);
+  renderAll();
+  alert('Demo data loaded! ' + SEED_ISSUES.length + ' sample requests are now visible.');
+}
+
+// ════════════════════════════════════════════════════════
+//  NAVIGATION
+// ════════════════════════════════════════════════════════
+
+function showView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  document.getElementById('nav-'+name).classList.add('active');
+  if (name === 'public')  renderPublicIssues();
+  if (name === 'staff')   renderStaffIssues();
+  if (name === 'assets')  renderAssets();
+  updatePendingBadge();
+}
+
+// ════════════════════════════════════════════════════════
+//  ASSET REGISTRY
+// ════════════════════════════════════════════════════════
+
+function catClass(cat) {
+  const map = { Buildings:'cat-buildings', Infrastructure:'cat-infra', Parks:'cat-parks', Beach:'cat-beach', Natural:'cat-natural', Protected:'cat-protected', Historic:'cat-historic', Other:'cat-other' };
+  return map[cat] || 'cat-other';
+}
+function statusClass(s) {
+  return s === 'Good' ? 'status-good' : s === 'Attention' ? 'status-attention' : 'status-monitor';
+}
+
+function getOpenIssueCount(assetId) {
+  return ISSUES.filter(i => i.assetId === assetId && !['Completed','Closed'].includes(i.status)).length;
+}
+
+function renderAssets() {
+  const search = document.getElementById('asset-search').value.toLowerCase();
+  const cat    = document.getElementById('asset-cat-filter').value;
+  const status = document.getElementById('asset-status-filter').value;
+
+  let filtered = ASSETS.filter(a => {
+    if (cat    && a.cat    !== cat)    return false;
+    if (status && a.status !== status) return false;
+    if (search && !a.name.toLowerCase().includes(search) && !a.location.toLowerCase().includes(search)) return false;
+    return true;
+  });
+
+  const grid = document.getElementById('asset-grid');
+  if (!filtered.length) {
+    grid.innerHTML = '<div class="empty-state"><div class="empty-icon">🗺</div><p>No assets match your filters.</p></div>';
+    return;
+  }
+  grid.innerHTML = filtered.map(a => {
+    const openCount = getOpenIssueCount(a.id);
+    return `<div class="asset-card" onclick="openAssetModal('${a.id}')">
+      <div class="asset-card-top">
+        <div class="asset-icon ${catClass(a.cat)}">${a.icon}</div>
+        <span class="asset-status ${statusClass(a.status)}">${a.status}</span>
+      </div>
+      <h3>${a.name}</h3>
+      <p class="asset-location">📍 ${a.location}</p>
+      <p class="asset-desc">${a.desc}</p>
+      <div class="asset-card-footer">
+        <span class="cat-tag">${a.cat}</span>
+        ${openCount > 0 ? `<span class="open-issues-count">⚠ ${openCount} open issue${openCount>1?'s':''}</span>` : '<span style="font-size:12px;color:var(--text-lt)">No open issues</span>'}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openAssetModal(assetId) {
+  const a = ASSETS.find(x => x.id === assetId);
+  if (!a) return;
+  document.getElementById('modal-title').textContent = a.name;
+  document.getElementById('modal-meta').innerHTML = `
+    <span class="asset-status ${statusClass(a.status)}">${a.status}</span>
+    <span class="tag">${a.cat}</span>
+    <span class="tag">📍 ${a.location}</span>`;
+  document.getElementById('modal-desc').textContent = a.desc;
+  document.getElementById('modal-features').innerHTML = `<strong>Features &amp; Amenities</strong>${a.features}`;
+  document.getElementById('modal-report-btn').onclick = () => { closeModal(); showView('submit'); document.getElementById('f-asset').value = assetId; };
+
+  // Show recent issues for this asset
+  const issues = ISSUES.filter(i => i.assetId === assetId).slice(0,4);
+  const il = document.getElementById('modal-issues-list');
+  if (issues.length) {
+    il.innerHTML = `<strong style="font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--text-lt)">Recent Requests (${issues.length})</strong><div style="margin-top:8px">${issues.map(i => `
+      <div style="display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--border)">
+        <span class="issue-status-badge is-${i.status.toLowerCase().replace(' ','-')}">${i.status}</span>
+        <div style="font-size:13px;color:var(--text-md)">${i.desc.slice(0,120)}${i.desc.length>120?'…':''}</div>
+      </div>`).join('')}</div>`;
+  } else {
+    il.innerHTML = '';
+  }
+  document.getElementById('asset-modal').classList.add('open');
+}
+
+function closeModal(e) {
+  if (!e || e.target.classList.contains('modal-overlay')) {
+    document.getElementById('asset-modal').classList.remove('open');
+  }
+}
+
+// ════════════════════════════════════════════════════════
+//  SUBMIT REQUEST
+// ════════════════════════════════════════════════════════
+
+function populateAssetSelect() {
+  const sel = document.getElementById('f-asset');
+  sel.innerHTML = '<option value="">— Select an asset —</option>' +
+    ASSETS.map(a => `<option value="${a.id}">${a.icon} ${a.name} — ${a.location}</option>`).join('');
+}
+
+function submitRequest() {
+  const name  = document.getElementById('f-name').value.trim();
+  const email = document.getElementById('f-email').value.trim();
+  const asset = document.getElementById('f-asset').value;
+  const type  = document.getElementById('f-type').value;
+  const desc  = document.getElementById('f-desc').value.trim();
+
+  if (!name)  { alert('Please enter your name.'); return; }
+  if (!email || !email.includes('@')) { alert('Please enter a valid email address.'); return; }
+  if (!asset) { alert('Please select an asset.'); return; }
+  if (!type)  { alert('Please select an issue type.'); return; }
+  if (desc.length < 20) { alert('Please provide a more detailed description (at least 20 characters).'); return; }
+
+  const a = ASSETS.find(x => x.id === asset);
+  const issue = {
+    id: 'r' + Date.now(),
+    assetId: asset,
+    assetName: a ? a.name : asset,
+    type,
+    priority: document.getElementById('f-priority').value,
+    status: 'Pending',
+    date: new Date().toISOString().slice(0,10),
+    desc,
+    response: '',
+    responsedBy: '',
+    responseDate: '',
+    submitterName: name,
+    submitterEmail: email,
+    submitterPhone: document.getElementById('f-phone').value.trim(),
+  };
+  ISSUES.push(issue);
+  saveIssues(ISSUES);
+  updatePendingBadge();
+  document.getElementById('submit-form-wrap').style.display = 'none';
+  document.getElementById('submit-success').classList.add('show');
+}
+
+function resetSubmitForm() {
+  ['f-name','f-email','f-phone','f-desc'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('f-asset').value = '';
+  document.getElementById('f-type').value = '';
+  document.getElementById('f-priority').value = 'Normal';
+  document.getElementById('submit-form-wrap').style.display = 'block';
+  document.getElementById('submit-success').classList.remove('show');
+}
+
+// ════════════════════════════════════════════════════════
+//  SHARED ISSUE HELPERS
+// ════════════════════════════════════════════════════════
+
+function typeClass(t) {
+  const m = { Maintenance:'type-maintenance', Cleaning:'type-cleaning', Safety:'type-safety', Vandalism:'type-vandalism', Improvement:'type-improvement', Other:'type-other' };
+  return m[t] || 'type-other';
+}
+function statusBadgeClass(s) {
+  const m = { 'Pending':'is-pending','Under Review':'is-review','Scheduled':'is-scheduled','Completed':'is-completed','Closed':'is-closed' };
+  return m[s] || 'is-pending';
+}
+function fmtDate(d) {
+  if (!d) return '';
+  const [y,m,dd] = d.split('-');
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return `${months[parseInt(m)-1]} ${parseInt(dd)}, ${y}`;
+}
+
+function buildStats(issues) {
+  const counts = { Pending:0, 'Under Review':0, Scheduled:0, Completed:0, Closed:0 };
+  issues.forEach(i => { if (counts[i.status] !== undefined) counts[i.status]++; });
+  return `
+    <div class="stat-chip s-pending">  <span class="stat-num">${counts['Pending']}</span>      <span class="stat-label">Pending</span></div>
+    <div class="stat-chip s-review">   <span class="stat-num">${counts['Under Review']}</span>  <span class="stat-label">Under Review</span></div>
+    <div class="stat-chip s-scheduled"><span class="stat-num">${counts['Scheduled']}</span>     <span class="stat-label">Scheduled</span></div>
+    <div class="stat-chip s-completed"><span class="stat-num">${counts['Completed']}</span>     <span class="stat-label">Completed</span></div>
+    <div class="stat-chip s-closed">   <span class="stat-num">${counts['Closed']}</span>        <span class="stat-label">Closed</span></div>`;
+}
+
+// ════════════════════════════════════════════════════════
+//  PUBLIC ISSUES VIEW
+// ════════════════════════════════════════════════════════
+
+function renderPublicIssues() {
+  document.getElementById('public-stats').innerHTML = buildStats(ISSUES);
+  const search = (document.getElementById('pub-search').value || '').toLowerCase();
+  const status = document.getElementById('pub-status').value;
+  const type   = document.getElementById('pub-type').value;
+  const sort   = document.getElementById('pub-sort').value;
+
+  let list = ISSUES.filter(i => {
+    if (status && i.status !== status) return false;
+    if (type   && i.type   !== type)   return false;
+    if (search && !i.assetName.toLowerCase().includes(search) && !i.desc.toLowerCase().includes(search)) return false;
+    return true;
+  });
+  if (sort === 'newest')  list = [...list].sort((a,b) => b.date.localeCompare(a.date));
+  if (sort === 'oldest')  list = [...list].sort((a,b) => a.date.localeCompare(b.date));
+  if (sort === 'status')  list = [...list].sort((a,b) => a.status.localeCompare(b.status));
+
+  const el = document.getElementById('public-issues-list');
+  if (!list.length) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-icon">📋</div><p>No issues match your filters. <a href="#" onclick="document.getElementById(\'nav-submit\').click();return false" style="color:var(--teal)">Be the first to submit one.</a></p></div>';
+    return;
+  }
+  el.innerHTML = list.map(i => `
+    <div class="issue-card">
+      <div class="issue-card-header">
+        <div class="issue-card-title">
+          <span class="issue-asset-name">${i.assetName}</span>
+          <span class="issue-type-tag ${typeClass(i.type)}">${i.type}</span>
+          ${i.priority === 'High' ? '<span style="font-size:11px;color:var(--coral);font-weight:700">⚠ HIGH PRIORITY</span>' : ''}
+        </div>
+        <span class="issue-status-badge ${statusBadgeClass(i.status)}">${i.status}</span>
+      </div>
+      <p class="issue-description">${escHtml(i.desc)}</p>
+      <div class="issue-meta">
+        <span>📅 Submitted ${fmtDate(i.date)}</span>
+        <span>🏷 ${i.type}</span>
+        <span>⚡ Priority: ${i.priority}</span>
+      </div>
+      ${i.response ? `<div class="staff-response">
+        <div class="staff-response-label">🏛 Official Town Response — ${i.responsedBy}${i.responseDate ? ' · ' + fmtDate(i.responseDate) : ''}</div>
+        <p>${escHtml(i.response)}</p>
+      </div>` : `<p class="awaiting-response">⏳ Awaiting official town response</p>`}
+    </div>`).join('');
+}
+
+// ════════════════════════════════════════════════════════
+//  STAFF VIEW
+// ════════════════════════════════════════════════════════
+
+function staffLogin() {
+  const pwd = document.getElementById('staff-pwd').value;
+  if (pwd === 'sitown2024') {
+    staffLoggedIn = true;
+    document.getElementById('staff-login-screen').style.display = 'none';
+    document.getElementById('staff-dashboard').style.display = 'block';
+    renderStaffIssues();
+  } else {
+    document.getElementById('login-error').style.display = 'block';
+  }
+}
+function staffLogout() {
+  staffLoggedIn = false;
+  document.getElementById('staff-login-screen').style.display = 'block';
+  document.getElementById('staff-dashboard').style.display = 'none';
+  document.getElementById('staff-pwd').value = '';
+  document.getElementById('login-error').style.display = 'none';
+}
+
+function renderStaffIssues() {
+  if (!staffLoggedIn) return;
+  document.getElementById('staff-stats').innerHTML = buildStats(ISSUES);
+  const search = (document.getElementById('staff-search').value || '').toLowerCase();
+  const filter = document.getElementById('staff-filter').value;
+
+  let list = ISSUES.filter(i => {
+    if (filter && i.status !== filter) return false;
+    if (search && !i.assetName.toLowerCase().includes(search) && !i.desc.toLowerCase().includes(search) && !i.submitterName.toLowerCase().includes(search)) return false;
+    return true;
+  }).sort((a,b) => b.date.localeCompare(a.date));
+
+  const el = document.getElementById('staff-issues-list');
+  if (!list.length) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-icon">🗂</div><p>No requests to display.</p></div>';
+    return;
+  }
+  el.innerHTML = list.map(i => `
+    <div class="staff-issue-card" id="sic-${i.id}">
+      <div class="issue-card-header">
+        <div class="issue-card-title">
+          <span class="issue-asset-name">${i.assetName}</span>
+          <span class="issue-type-tag ${typeClass(i.type)}">${i.type}</span>
+          ${i.priority === 'High' ? '<span style="font-size:11px;color:var(--coral);font-weight:700">⚠ HIGH</span>' : ''}
+        </div>
+        <span class="issue-status-badge ${statusBadgeClass(i.status)}">${i.status}</span>
+      </div>
+      <p class="issue-description">${escHtml(i.desc)}</p>
+      <div class="staff-issue-card contact-info" style="display:grid;grid-template-columns:auto 1fr;gap:4px 20px;margin-top:12px;background:#fafafa;padding:10px 14px;border-radius:8px;font-size:13px">
+        <span class="ci-label">Submitter</span> <span>${escHtml(i.submitterName)}</span>
+        <span class="ci-label">Email</span>     <span><a href="mailto:${escHtml(i.submitterEmail)}" style="color:var(--teal)">${escHtml(i.submitterEmail)}</a></span>
+        ${i.submitterPhone ? `<span class="ci-label">Phone</span><span>${escHtml(i.submitterPhone)}</span>` : ''}
+        <span class="ci-label">Submitted</span><span>${fmtDate(i.date)}</span>
+      </div>
+      ${i.response ? `<div class="staff-response" style="margin-top:12px">
+        <div class="staff-response-label">✅ Response posted by ${escHtml(i.responsedBy)} — ${fmtDate(i.responseDate)}</div>
+        <p>${escHtml(i.response)}</p>
+        <button class="btn btn-outline btn-sm" style="margin-top:8px" onclick="editResponse('${i.id}')">✏️ Edit Response</button>
+      </div>` : ''}
+      <div class="response-form" id="rf-${i.id}">
+        <label style="font-size:12px;font-weight:600;color:var(--text-lt);display:block;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">${i.response ? '📝 Update Response' : '💬 Post Response'}</label>
+        <textarea id="rt-${i.id}" placeholder="Write official town response visible to the public…">${escHtml(i.response)}</textarea>
+        <div class="response-row">
+          <select id="rs-${i.id}">
+            <option value="Pending" ${i.status==='Pending'?'selected':''}>⏳ Pending</option>
+            <option value="Under Review" ${i.status==='Under Review'?'selected':''}>🔍 Under Review</option>
+            <option value="Scheduled" ${i.status==='Scheduled'?'selected':''}>📅 Scheduled</option>
+            <option value="Completed" ${i.status==='Completed'?'selected':''}>✅ Completed</option>
+            <option value="Closed" ${i.status==='Closed'?'selected':''}>🔒 Closed</option>
+          </select>
+          <input type="text" id="rby-${i.id}" placeholder="Your name / department" value="${escHtml(i.responsedBy)}"
+            style="font-family:'DM Sans',sans-serif;font-size:13px;padding:8px 12px;border:1.5px solid var(--border);border-radius:8px;outline:none;background:var(--cream);flex:1;min-width:160px">
+          <button class="btn btn-primary btn-sm" onclick="saveResponse('${i.id}')">💾 Save</button>
+          <button class="btn btn-outline btn-sm" onclick="deleteIssue('${i.id}')" style="color:var(--coral);border-color:var(--coral)">🗑</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function editResponse(id) {
+  // response form is always shown in staff view
+}
+
+function saveResponse(id) {
+  const idx = ISSUES.findIndex(i => i.id === id);
+  if (idx === -1) return;
+  const response   = document.getElementById('rt-'+id).value.trim();
+  const status     = document.getElementById('rs-'+id).value;
+  const responsedBy= document.getElementById('rby-'+id).value.trim() || 'Town Staff';
+  ISSUES[idx].response    = response;
+  ISSUES[idx].status      = status;
+  ISSUES[idx].responsedBy = responsedBy;
+  ISSUES[idx].responseDate = response ? new Date().toISOString().slice(0,10) : '';
+  saveIssues(ISSUES);
+  updatePendingBadge();
+  renderStaffIssues();
+}
+
+function deleteIssue(id) {
+  if (!confirm('Delete this request permanently?')) return;
+  ISSUES = ISSUES.filter(i => i.id !== id);
+  saveIssues(ISSUES);
+  renderStaffIssues();
+  updatePendingBadge();
+}
+
+function updatePendingBadge() {
+  const count = ISSUES.filter(i => i.status === 'Pending').length;
+  const badge = document.getElementById('pending-badge');
+  if (count > 0) { badge.textContent = count; badge.style.display = 'inline'; }
+  else { badge.style.display = 'none'; }
+}
+
+function escHtml(str) {
+  if (!str) return '';
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function renderAll() {
+  renderAssets();
+  renderPublicIssues();
+  if (staffLoggedIn) renderStaffIssues();
+  updatePendingBadge();
+}
+
+// ════════════════════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════════════════════
+
+populateAssetSelect();
+renderAssets();
+updatePendingBadge();
+</script>
+</body>
+</html>
